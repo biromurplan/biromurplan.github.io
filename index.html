@@ -125,6 +125,17 @@ textarea{min-height:90px;resize:vertical}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;z-index:40;text-align:center;font-size:14px}
 @media (prefers-reduced-motion:reduce){#dr{transition:none}}
 [hidden]{display:none!important}
+.swu{position:absolute;top:0;bottom:0;right:92px;width:92px;border:0;background:#E8892B;color:#fff;font:inherit;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;z-index:0}
+.swu span{font-size:12px;text-align:center;line-height:1.1}.swu.on{background:#9A8F86}
+.ckub{display:block;width:100%;min-height:42px;margin:8px 0 2px;border:1.5px solid #E9B3BC;border-radius:11px;background:#fff;color:var(--bad);font:inherit;font-weight:700;cursor:pointer}
+.ckub.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.uadd{margin-left:auto;border:0;background:#FBEFF1;color:var(--bad);width:28px;height:28px;border-radius:50%;font-size:18px;font-weight:700;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+.wurg .wh{align-items:center;gap:6px}
+.wurg button.none{border:0;background:none;font:inherit;cursor:pointer;width:100%}
+.wurg .none small{font-size:11.5px;color:var(--mut)}
+#ush{position:fixed;inset:0;z-index:55;background:rgba(20,13,28,.55);display:flex;align-items:flex-end;justify-content:center}
+#ush .sh{background:#FAF7FC;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:88vh;overflow:auto}
+#ush h2{margin:0;font-size:22px;color:var(--bad)}
 .cki{flex:none;width:34px;height:34px;border-radius:10px;background:#F3EEF6;display:flex;align-items:center;justify-content:center;font-size:18px}
 .swp>.ck{min-height:60px;padding:9px 6px 9px 12px;gap:10px}
 .ck .ct{cursor:pointer}
@@ -794,11 +805,29 @@ function setUrg(kind,key,on){
 function urgHome(){
   const el=$('#urg');if(!el)return;
   const today=iso(new Date()),L=data().tasks.filter(t=>t.urgent&&!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
-  if(!L.length){el.innerHTML='<h3 class="wh">🔥 Acil</h3><div class="none"><b>✓</b>Acil iş yok</div>';return}
-  el.innerHTML=`<h3 class="wh">🔥 Acil <span>${L.length}</span></h3><div class="ul">`+L.map(t=>{const late=t.due&&t.due<today;return `<a href="#" onclick="goUrg('${t.ev}','${t.id}');return false">${esc(t.title)}<small>${EVS[t.ev]?EVS[t.ev][1]+' '+EVS[t.ev][0]:''} · ${t.due?(late?'<span class="late">gecikti</span>':fmt(t.due)):'tarihsiz'}</small></a>`}).join('')+'</div>';
+  const head=`<h3 class="wh">🔥 Acil ${L.length?`<span>${L.length}</span>`:''}<button class="uadd" aria-label="Acil iş ya da not ekle" onclick="urgSheet()">＋</button></h3>`;
+  if(!L.length){el.innerHTML=head+'<button class="none" onclick="urgSheet()"><b>✓</b>Acil iş yok<small>Eklemek için dokun</small></button>';return}
+  el.innerHTML=head+`<div class="ul">`+L.map(t=>{const late=t.due&&t.due<today,nt=t.det&&t.det.not;return `<a href="#" onclick="goUrg('${t.ev}','${t.id}');return false">${esc(t.title)}<small>${EVS[t.ev]?EVS[t.ev][1]+' ':''}${t.due?(late?'<span class="late">gecikti</span>':fmtS(t.due)):'tarihsiz'}${nt?' · 📝 '+esc(nt.length>28?nt.slice(0,28)+'…':nt):''}</small></a>`}).join('')+'</div>';
+}
+let USEV='nisan';
+function urgSheet(){
+  const o=$('#ush');if(o)o.remove();
+  const w=document.createElement('div');w.id='ush';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Acil iş ekle');
+  w.innerHTML=`<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🔥 Acil ekle</h2><button class="x" type="button" aria-label="Kapat" onclick="$('#ush').remove()">×</button></div>
+  <div class="evsw" style="margin:6px 0 0"><div>${Object.keys(EVS).map(k=>`<button type="button" class="${USEV===k?'on':''}" onclick="USEV='${k}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${EVS[k][1]} ${EVS[k][0]}</button>`).join('')}</div></div>
+  <div class="fm" style="margin-top:8px"><input id="ust" maxlength="120" placeholder="Ne acil? (ör. Fotoğrafçıyı ara)" aria-label="Acil iş"><textarea id="usn" maxlength="1000" placeholder="Not (isteğe bağlı)" aria-label="Not"></textarea>${dateField('usd','')}<div class="derr" id="use" role="alert"></div><button class="go" style="margin:0" type="button" onclick="urgAdd()">Acil olarak ekle</button></div>
+  <p class="mut" style="font-size:12.5px;margin:8px 0 0">Checklist'e de eklenir; tamamlayınca listeden düşer.</p></div>`;
+  w.onclick=e=>{if(e.target===w)w.remove()};document.body.appendChild(w);setTimeout(()=>{const i=$('#ust');i&&i.focus()},50);
+}
+function urgAdd(){
+  const t=$('#ust').value.trim();if(!t){$('#use').textContent='Ne acil olduğunu yaz.';return}
+  const n=$('#usn').value.trim(),dv=$('#usd')?$('#usd').value:'';let due='';
+  if(dv){const g=dv.replace(/\D/g,'');if(g.length===8)due=g.slice(4)+'-'+g.slice(2,4)+'-'+g.slice(0,2);else if(/^\d{4}-\d{2}-\d{2}$/.test(dv))due=dv}
+  const d=data(),task={id:uid(),title:t.slice(0,120),ev:USEV,due,done:false,urgent:true};if(n)task.det={not:n};
+  d.tasks.push(task);saveData(d);$('#ush').remove();toast('Acil iş eklendi.');renderHome();
 }
 function goUrg(ev,id){
-  openEv(ev);CUR.tab='gorev';OPEN.add(id);rr();
+  openEv(ev);CUR.tab='plan';OPEN.add(id);rr();
   setTimeout(()=>{const r=document.querySelector('[data-tid="'+id+'"]');if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}},60);
 }
 function setTaskDue(id,v){const d=data(),t=d.tasks.find(x=>x.id===id);if(t){t.due=v;saveData(d)}}
@@ -830,7 +859,7 @@ function vPlan(){
   <div class="ckp"><div class="ckr" style="--p:${pct}"><b>%${pct}</b></div><div><b>${done.length} / ${all.length}</b> tamamlandı<small>${open.length?open.length+' iş kaldı':'Hepsi tamam! 🎉'}</small></div></div>
   <div class="cka"><input id="cn" maxlength="120" placeholder="Listeye ekle (ör. Kına gecesi mekanı)" aria-label="Yeni madde" onkeydown="if(event.key==='Enter')ckAdd()"><button class="go" onclick="ckAdd()">Ekle</button></div>
   <h3>Yapılacaklar (${open.length})</h3>`;
-  h+=open.length?open.map(t=>`<div class="swp" data-sid="${t.id}"><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck ${t.urgent?'ur':''} ${OPEN.has(t.id)?'opn':''}" data-tid="${t.id}"><button class="cb" role="checkbox" aria-checked="false" aria-label="${esc(t.title)} tamamlandı" onclick="tog('${t.id}')"></button><span class="cki" aria-hidden="true">${ckIcon(t)}</span><div class="ct" role="button" tabindex="0" aria-expanded="${OPEN.has(t.id)}" onclick="ckTap('${t.id}')"><span>${t.urgent?'🔥 ':''}${esc(t.title)}</span><small>${t.due?fmtS(t.due)+' · ':''}${ckRel(t.due,today)}${ckSum(t)}</small></div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-label="${esc(t.title)} detayları" onclick="ckTap('${t.id}')">›</button></div></div>${ckDet(t)}`).join(''):'<p class="mut" style="text-align:center;margin:10px 0">Yapılacak iş kalmadı.</p>';
+  h+=open.length?open.map(t=>`<div class="swp sw2" data-sid="${t.id}"><button class="swu ${t.urgent?'on':''}" tabindex="-1" aria-label="${esc(t.title)} acil" onclick="swClose();setUrg('task','${t.id}',${!t.urgent})">🔥<span>${t.urgent?'Acili kaldır':'Acil'}</span></button><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck ${t.urgent?'ur':''} ${OPEN.has(t.id)?'opn':''}" data-tid="${t.id}"><button class="cb" role="checkbox" aria-checked="false" aria-label="${esc(t.title)} tamamlandı" onclick="tog('${t.id}')"></button><span class="cki" aria-hidden="true">${ckIcon(t)}</span><div class="ct" role="button" tabindex="0" aria-expanded="${OPEN.has(t.id)}" onclick="ckTap('${t.id}')"><span>${t.urgent?'🔥 ':''}${esc(t.title)}</span><small>${t.due?fmtS(t.due)+' · ':''}${ckRel(t.due,today)}${ckSum(t)}</small></div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-label="${esc(t.title)} detayları" onclick="ckTap('${t.id}')">›</button></div></div>${ckDet(t)}`).join(''):'<p class="mut" style="text-align:center;margin:10px 0">Yapılacak iş kalmadı.</p>';
   if(done.length){
     h+=`<h3>✅ Yapılanlar (${done.length})</h3><div class="cks">`+done.map(t=>{const sm=sumTxt(t);return `<div class="swp" data-sid="${t.id}"><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck dn ${OPEN.has(t.id)?'opn':''}" data-tid="${t.id}"><button class="cb on" role="checkbox" aria-checked="true" aria-label="${esc(t.title)} geri al" onclick="tog('${t.id}')">✓</button><span class="cki" aria-hidden="true">${ckIcon(t)}</span><div class="ct" role="button" tabindex="0" onclick="ckTap('${t.id}')"><span>${esc(t.title)}</span><small>${t.doneAt?'✓ '+fmtS(t.doneAt)+' tamamlandı':'Tamamlandı'}</small>${ckPaid(t)}${sm?`<em>${esc(sm)}</em>`:''}</div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-expanded="${OPEN.has(t.id)}" aria-label="${esc(t.title)} detayları" onclick="ckTap('${t.id}')">›</button></div></div>${ckDet(t)}`}).join('')+'</div>';
   }
@@ -853,7 +882,8 @@ function ckTap(id){if(Date.now()-(SW.last||0)<350)return;if(document.querySelect
 function ckDet(t){
   if(!OPEN.has(t.id))return '';
   const del=PDEL==='c:'+t.id?`<div class="ckdel"><strong>“${esc(t.title)}” silinsin mi?</strong><span>Detayları, fiyatı ve dosyalarıyla birlikte silinecek; Görevler'den de kalkacak.</span><div class="two"><button class="go" style="margin:0;background:var(--bad)" onclick="PDEL=null;delTask('${t.id}')">Evet, sil</button><button class="mini" onclick="PDEL=null;rr()">Vazgeç</button></div></div>`:`<button class="ckdb" onclick="PDEL='c:${t.id}';rr()">🗑️ Bu işi sil</button>`;
-  return `<div class="ckd">${t.done?'':`<div class="ckms">${ckMoney(t)}</div>`}${detHtml(t)}${del}</div>`;
+  const ub=t.done?'':`<button class="ckub ${t.urgent?'on':''}" aria-pressed="${!!t.urgent}" onclick="setUrg('task','${t.id}',${!t.urgent})">🔥 ${t.urgent?'Acil (kaldırmak için dokun)':'Acil olarak işaretle'}</button>`;
+  return `<div class="ckd">${ub}${t.done?'':`<div class="ckms">${ckMoney(t)}</div>`}${detHtml(t)}${del}</div>`;
 }
 /* Sola kaydırıp silme */
 const SW={el:null,x0:0,y0:0,dx:0,on:false,lock:0,open:null};
@@ -868,14 +898,14 @@ document.addEventListener('pointermove',e=>{
   if(!SW.on)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
   if(!SW.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;SW.lock=Math.abs(dx)>Math.abs(dy)?1:2}
   if(SW.lock!==1)return;
-  const base=SW.el.parentNode.classList.contains('open')?-92:0;SW.dx=Math.max(-140,Math.min(0,base+dx));
+  const W2=SW.el.parentNode.classList.contains('sw2')?184:92,base=SW.el.parentNode.classList.contains('open')?-W2:0;SW.dx=Math.max(-W2-50,Math.min(0,base+dx));
   SW.el.style.transition='none';SW.el.style.transform='translateX('+SW.dx+'px)';
 },{passive:true});
 function swEnd(){
   if(!SW.on)return;SW.on=false;const el=SW.el;if(!el||SW.lock!==1)return;
   el.style.transition='';const w=el.parentNode;
   SW.last=Date.now();
-  if(SW.dx<-46){w.classList.add('open');el.style.transform='translateX(-92px)';SW.open=w}else{w.classList.remove('open');el.style.transform=''}
+  const W2=w.classList.contains('sw2')?184:92;if(SW.dx<-46){w.classList.add('open');el.style.transform='translateX(-'+W2+'px)';SW.open=w}else{w.classList.remove('open');el.style.transform=''}
 }
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
 let UNDO=null;
@@ -1175,7 +1205,7 @@ function cfLoop(t){
 function cfStart(){if(CF.run)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;CF.run=true;CF.last=0;requestAnimationFrame(cfLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#home').hidden)cfStart()});
 /* Otomatik güncelleme: yeni sürüm yüklendiyse sayfayı yeniler (GitHub 10 dk önbelleğini aşar) */
-const BUILD='202612261347';
+const BUILD='202612261352';
 async function chkUpd(){
   try{const r=await fetch('./index.html?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='(\d+)'/);
     if(m&&m[1]!==BUILD&&!typing()){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}
