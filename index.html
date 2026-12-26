@@ -1082,6 +1082,14 @@ function cfLoop(t){
 }
 function cfStart(){if(CF.run)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;CF.run=true;CF.last=0;requestAnimationFrame(cfLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#home').hidden)cfStart()});
+/* Otomatik güncelleme: yeni sürüm yüklendiyse sayfayı yeniler (GitHub 10 dk önbelleğini aşar) */
+const BUILD='202612261306';
+async function chkUpd(){
+  try{const r=await fetch('./index.html?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='(\d+)'/);
+    if(m&&m[1]!==BUILD&&!typing()){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
+setTimeout(chkUpd,1500);setInterval(chkUpd,5*60*1000);
 let CDT=null;
 function tickCd(){
   const td=$('#tdy');if(td){const n=new Date(),p=x=>String(x).padStart(2,'0');td.innerHTML='<small>'+n.toLocaleDateString('tr-TR',{weekday:'long'})+'</small><b>'+n.getDate()+' '+n.toLocaleDateString('tr-TR',{month:'long'})+'</b><span>'+n.getFullYear()+' · '+p(n.getHours())+':'+p(n.getMinutes())+'</span>'}
