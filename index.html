@@ -125,6 +125,8 @@ textarea{min-height:90px;resize:vertical}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;z-index:40;text-align:center;font-size:14px}
 @media (prefers-reduced-motion:reduce){#dr{transition:none}}
 [hidden]{display:none!important}
+.hn{flex:none;width:24px;height:24px;border-radius:50%;background:#EEE8F2;color:var(--mut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.htot{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);background:#F6F2F9;font-weight:700}.htot b{font-size:16px}
 .sh2{display:flex;align-items:center;gap:8px;font-size:20px!important;margin:16px 0 2px!important;padding-top:10px;border-top:1px solid var(--line)}
 .sh2 span{font-size:13px;font-weight:700;background:#EEE8F2;color:var(--mut);border-radius:99px;padding:2px 9px}
 .sh2.dn2{color:var(--acc)}.sh2.dn2 span{background:#EAF3EE;color:var(--acc)}
@@ -955,12 +957,12 @@ function setPaid(i,v){const d=D(),x=d.budget.find(y=>y.id===i);if(x){x.paid=+v||
 function ledger(ev){
   const d=D(),L=[],P=[];
   (d.tasks||[]).filter(t=>t.ev===ev).forEach(t=>{const x=t.det||{},k=+x.kapora||0,o=+x.odenen||0,tt=+x.tutar||0;
-    if(t.done){const a=Math.max(tt,k+o);if(a)L.push({src:'task',id:t.id,title:t.title,label:'Tamamlandı · tamamı ödendi'+(t.doneAt?' · '+fmtS(t.doneAt):''),amt:a});return}
+    if(t.done){const a=Math.max(tt,k+o);if(a)L.push({src:'task',id:t.id,title:t.title,label:'Tamamı ödendi',amt:a,dt:t.doneAt||''});return}
     if(k)L.push({src:'task',id:t.id,title:t.title,label:'Ön ödeme',amt:k});
     if(o)L.push({src:'task',id:t.id,title:t.title,label:'Ödeme',amt:o});
     if(tt||k||o)P.push({src:'task',id:t.id,title:t.title,plan:Math.max(tt,k+o),paid:k+o})});
   (d.shop||[]).filter(x=>x.ev===ev).forEach(x=>{const p=+x.paid||0,e=+x.est||0;
-    if(p)L.push({src:'shop',id:x.id,title:x.name+(+x.qty>1?' × '+x.qty:''),label:x.done?'Alındı':'Ödeme',amt:p});
+    if(p)L.push({src:'shop',id:x.id,title:x.name+(+x.qty>1?' × '+x.qty:''),label:x.done?'Alındı':'Ödeme',amt:p,dt:x.done?(x.boughtAt||''):''});
     if(p||e)P.push({src:'shop',id:x.id,title:x.name,plan:Math.max(e,p),paid:p})});
   (d.budget||[]).filter(x=>x.ev===ev).forEach(x=>{const p=+x.paid||0,e=+x.plan||0;
     if(p)L.push({src:'bud',id:x.id,title:x.name,label:'Ödeme',amt:p});
@@ -981,11 +983,11 @@ function vHarcama(){
   <div class="chips">${[['ozet','Harcama listesi'],['shop','🛍️ Alınacaklar'],['diger','✍️ Diğer giderler']].map(([k,l])=>`<button class="pill ${hs===k?'on':''}" onclick="CUR.hs='${k}';CUR.add=false;rr()">${l}</button>`).join('')}</div>`;
   if(hs==='shop')return h+vShop().replace(/^<h2>Alınacaklar<\/h2>/,'');
   if(hs==='diger')return h+vBudget().replace(/^<h2>Bütçe<\/h2>[\s\S]*?<div class=\"bar\">[\s\S]*?<\/div>/,'<p class="mut">Checklist ve Alınacaklar dışındaki giderler (ör. kına, organizasyon, ulaşım).</p>').replace('Bütçe kalemi ekle','Gider ekle').replace('Bütçe kalemi yok.','Henüz başka gider yok.');
-  h+=`<div class="hsrc">${Object.keys(SRC).map(k=>`<div><span>${SRC[k][0]} ${SRC[k][1]}</span><b>${money(by(k))}</b></div>`).join('')}</div>`;
-  h+=`<h3>Yapılan harcamalar (${L.length})</h3>`;
-  h+=L.length?Object.keys(SRC).map(k=>{const I=L.filter(x=>x.src===k);if(!I.length)return '';return `<div class="hgrp"><div class="hgh"><span>${SRC[k][0]} ${SRC[k][1]}</span><b>${money(by(k))}</b></div>`+I.map(x=>`<button class="hrow" onclick="goHs('${x.src}','${x.id}')"><span class="ht">${esc(x.title)}<small>${x.label}</small></span><b>${money(x.amt)}</b><i aria-hidden="true">›</i></button>`).join('')+'</div>'}).join(''):'<p class="mut" style="text-align:center;margin:12px 0">Henüz harcama yok. Checklist\'teki işlerin detayına kapora ve ödeme girin ya da Alınacaklar\'da aldığınız eşyaları işaretleyin; buraya kendiliğinden gelir.</p>';
+  const LS=L.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')||b.amt-a.amt);
+  h+=`<h3>Yapılan harcamalar (${LS.length})</h3>`;
+  h+=LS.length?'<div class="hgrp">'+LS.map((x,n)=>`<button class="hrow" onclick="goHs('${x.src}','${x.id}')"><span class="hn">${n+1}</span><span class="ht">${esc(x.title)}<small>${x.label}${x.dt?' · '+fmtS(x.dt):''}</small></span><b>${money(x.amt)}</b><i aria-hidden="true">›</i></button>`).join('')+`<div class="htot"><span>Toplam</span><b>${money(spent)}</b></div></div>`:'<p class="mut" style="text-align:center;margin:12px 0">Henüz harcama yok. Checklist\'te işlere fiyat ve ön ödeme girin ya da Alınacaklar\'da aldığınız eşyaları işaretleyin; buraya kendiliğinden gelir.</p>';
   const D2=P.filter(x=>x.plan-x.paid>0).sort((a,b)=>(b.plan-b.paid)-(a.plan-a.paid));
-  if(D2.length)h+=`<h3>Kalan ödemeler (${D2.length})</h3><div class="hgrp">`+D2.map(x=>`<button class="hrow" onclick="goHs('${x.src}','${x.id}')"><span class="ht">${SRC[x.src][0]} ${esc(x.title)}<small>${money(x.paid)} ödendi · plan ${money(x.plan)}</small></span><b style="color:var(--bad)">${money(x.plan-x.paid)}</b><i aria-hidden="true">›</i></button>`).join('')+'</div>';
+  if(D2.length)h+=`<h3>Kalan ödemeler (${D2.length})</h3><div class="hgrp">`+D2.map((x,n)=>`<button class="hrow" onclick="goHs('${x.src}','${x.id}')"><span class="hn">${n+1}</span><span class="ht">${esc(x.title)}<small>${money(x.paid)} ödendi · plan ${money(x.plan)}</small></span><b style="color:var(--bad)">${money(x.plan-x.paid)}</b><i aria-hidden="true">›</i></button>`).join('')+`<div class="htot"><span>Toplam kalan</span><b style="color:var(--bad)">${money(rem)}</b></div></div>`;
   return h;
 }
 /* ---- Notlar ---- */
@@ -1106,7 +1108,7 @@ function cfLoop(t){
 function cfStart(){if(CF.run)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;CF.run=true;CF.last=0;requestAnimationFrame(cfLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#home').hidden)cfStart()});
 /* Otomatik güncelleme: yeni sürüm yüklendiyse sayfayı yeniler (GitHub 10 dk önbelleğini aşar) */
-const BUILD='202612261328';
+const BUILD='202612261333';
 async function chkUpd(){
   try{const r=await fetch('./index.html?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='(\d+)'/);
     if(m&&m[1]!==BUILD&&!typing()){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}
