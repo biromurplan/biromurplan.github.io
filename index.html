@@ -125,6 +125,11 @@ textarea{min-height:90px;resize:vertical}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;z-index:40;text-align:center;font-size:14px}
 @media (prefers-reduced-motion:reduce){#dr{transition:none}}
 [hidden]{display:none!important}
+.sh2{display:flex;align-items:center;gap:8px;font-size:20px!important;margin:16px 0 2px!important;padding-top:10px;border-top:1px solid var(--line)}
+.sh2 span{font-size:13px;font-weight:700;background:#EEE8F2;color:var(--mut);border-radius:99px;padding:2px 9px}
+.sh2.dn2{color:var(--acc)}.sh2.dn2 span{background:#EAF3EE;color:var(--acc)}
+.buy{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #B9AFC4;background:#fff;color:#fff;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.buy.on{background:var(--acc);border-color:var(--acc)}
 .ck{flex-wrap:wrap}.ck>.ckm{flex-basis:100%;margin:0 0 2px 40px;width:calc(100% - 48px)}
 .ckm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 88px;gap:8px;align-items:end}
 .ckm label{display:flex;flex-direction:column;font-size:11.5px;font-weight:700;color:var(--mut);gap:3px;min-width:0}
@@ -906,10 +911,13 @@ function vShop(){
   <div class="chips">${['hepsi','alınacak','alındı'].concat(cats).map(o=>`<button class="pill ${f===o?'on':''}" onclick="CUR.sf='${esc(o)}';rr()">${esc(o)}</button>`).join('')}</div>${catList(S)}`;
   h+=CUR.add?`<div class="fm"><input id="sn" maxlength="80" placeholder="Ne alınacak? (ör. Çay takımı)" aria-label="Eşya adı"><input id="sc" list="scat" maxlength="40" placeholder="Kategori (ör. Mutfak) — listeden seç ya da yaz" aria-label="Kategori"><div class="two"><input id="sq" type="number" min="1" max="999" value="1" aria-label="Adet"><input id="se" type="number" inputmode="decimal" placeholder="Tahmini fiyat ₺" aria-label="Tahmini fiyat"></div><select id="sw" aria-label="Kim alacak">${WHO.map(o=>`<option value="${o}">${o||'Kim alacak? (isteğe bağlı)'}</option>`).join('')}</select><div class="derr" id="sne" role="alert"></div><div class="two"><button class="go" style="margin:0" onclick="addShop()">Listeye ekle</button><button class="mini" onclick="CUR.add=false;rr()">Vazgeç</button></div></div>`:`<button class="go" style="margin:6px 0" onclick="CUR.add=true;rr()">Eşya ekle</button>`;
   if(!list.length)return h+`<p class="mut" style="text-align:center;margin:16px 0">${S.length?'Bu filtrede eşya yok.':'Liste boş. “Eşya ekle” ile başlayın.'}</p>`;
-  shopCats(list).forEach(c=>{
-    const L=list.filter(x=>(x.cat||'Diğer')===c),dn=L.filter(x=>x.done).length;
-    h+=`<h3>${esc(c)} <span style="font-weight:400;color:var(--mut);font-size:13px">${dn}/${L.length}</span></h3>`+L.map(x=>{const op=SOPEN.has(x.id);return `<div class="row ${x.done?'dn':''}"><input type="checkbox" aria-label="${esc(x.name)} alındı" ${x.done?'checked':''} onchange="shopTog('${x.id}')"><div class="ttl" id="sh-${x.id}">${shopTtl(x)}</div><button class="pill" onclick="shopOpen('${x.id}')">${op?'Kapat':'Detay'}</button></div>${op?shopDet(x):''}`}).join('');
-  });
+  const openL=list.filter(x=>!x.done),doneL=list.filter(x=>x.done);
+  const row=x=>{const op=SOPEN.has(x.id);return `<div class="row ${x.done?'dn':''}"><button class="buy ${x.done?'on':''}" aria-label="${esc(x.name)} ${x.done?'alınmadı olarak geri al':'alındı'}" onclick="shopTog('${x.id}')">${x.done?'✓':''}</button><div class="ttl" id="sh-${x.id}">${shopTtl(x)}${x.done&&x.boughtAt?`<small>✓ ${fmtS(x.boughtAt)} alındı</small>`:''}</div><button class="pill" onclick="shopOpen('${x.id}')">${op?'Kapat':'Detay'}</button></div>${op?shopDet(x):''}`};
+  if(openL.length){h+=`<h2 class="sh2">🛍️ Alınacaklar <span>${openL.length}</span></h2>`;
+    shopCats(openL).forEach(c=>{const L=openL.filter(x=>(x.cat||'Diğer')===c);h+=`<h3>${esc(c)}</h3>`+L.map(row).join('')})}
+  else if(f!=='alındı')h+='<p class="mut" style="text-align:center;margin:14px 0">Alınacak eşya kalmadı 🎉</p>';
+  if(doneL.length){h+=`<h2 class="sh2 dn2">✅ Alındı <span>${doneL.length}</span></h2>`;
+    shopCats(doneL).forEach(c=>{const L=doneL.filter(x=>(x.cat||'Diğer')===c);h+=`<h3>${esc(c)}</h3>`+L.map(row).join('')})}
   return h;
 }
 function shopDet(x){
@@ -923,7 +931,7 @@ function addShop(){
   const d=D();d.shop.push({id:uid(),ev:CUR.ev,name:n.slice(0,80),cat:$('#sc').value.trim().slice(0,40)||'Diğer',qty:Math.max(1,Math.min(999,+$('#sq').value||1)),est:+$('#se').value||0,paid:0,who:$('#sw').value,done:false});
   saveData(d);CUR.add=false;rr();
 }
-function shopTog(i){const d=D(),x=d.shop.find(y=>y.id===i);if(!x)return;x.done=!x.done;if(x.done&&!+x.paid&&+x.est)x.paid=+x.est;saveData(d);rr()}
+function shopTog(i){const d=D(),x=d.shop.find(y=>y.id===i);if(!x)return;x.done=!x.done;x.boughtAt=x.done?iso(new Date()):'';if(x.done)toast('“'+x.name+'” Alındı bölümüne taşındı.');if(x.done&&!+x.paid&&+x.est)x.paid=+x.est;saveData(d);rr()}
 function setShop(i,k,v){
   const d=D(),x=d.shop.find(y=>y.id===i);if(!x)return;
   if(k==='name'&&!String(v).trim()){toast('Eşya adı boş olamaz.');return}
@@ -1098,7 +1106,7 @@ function cfLoop(t){
 function cfStart(){if(CF.run)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;CF.run=true;CF.last=0;requestAnimationFrame(cfLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#home').hidden)cfStart()});
 /* Otomatik güncelleme: yeni sürüm yüklendiyse sayfayı yeniler (GitHub 10 dk önbelleğini aşar) */
-const BUILD='202612261321';
+const BUILD='202612261328';
 async function chkUpd(){
   try{const r=await fetch('./index.html?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='(\d+)'/);
     if(m&&m[1]!==BUILD&&!typing()){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}
