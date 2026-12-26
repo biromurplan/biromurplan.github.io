@@ -125,6 +125,13 @@ textarea{min-height:90px;resize:vertical}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;z-index:40;text-align:center;font-size:14px}
 @media (prefers-reduced-motion:reduce){#dr{transition:none}}
 [hidden]{display:none!important}
+.cki{flex:none;width:34px;height:34px;border-radius:10px;background:#F3EEF6;display:flex;align-items:center;justify-content:center;font-size:18px}
+.swp>.ck{min-height:60px;padding:9px 6px 9px 12px;gap:10px}
+.ck .ct{cursor:pointer}
+.ck.opn{border-radius:14px 14px 0 0;border-bottom-color:transparent}
+.ckms{padding:8px 2px 2px}.ckms .ckm{margin:0!important;width:100%!important}
+.ckd .det label:has(input[onchange*="setDet"][onchange*="'tutar'"]),.ckd .det label:has(input[onchange*="setDet"][onchange*="'kapora'"]),.ckd .det label:has(input[onchange*="setDet"][onchange*="'odenen'"]){display:none}
+.ckd{margin:-8px 0 10px}
 .swp{position:relative;margin:7px 0;border-radius:14px;overflow:hidden;transition:height .26s ease,margin .26s ease,opacity .26s ease}
 .swp>.ck{margin:0;position:relative;z-index:1;transition:transform .22s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;will-change:transform}
 .swd{position:absolute;top:0;right:0;bottom:0;width:92px;border:0;background:var(--bad);color:#fff;font:inherit;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;z-index:0}
@@ -194,10 +201,10 @@ textarea{min-height:90px;resize:vertical}
 .ck.ur{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
 .cb{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #B9AFC4;background:#fff;cursor:pointer;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;padding:0}
 .cb.on{background:var(--acc);border-color:var(--acc)}
-.ct{flex:1;min-width:0}.ct span{display:block;font-weight:600;font-size:16px;overflow-wrap:break-word}
+.ct{flex:1;min-width:0}.ct>span{display:block;font-weight:600;font-size:16px;overflow-wrap:break-word}
 .ct small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 .ct em{display:block;font-style:normal;font-size:12.5px;color:var(--ink);background:#F4F0F7;border-radius:8px;padding:5px 8px;margin-top:6px;overflow-wrap:anywhere}
-.ck.dn .ct span{color:var(--mut);text-decoration:line-through}
+.ck.dn .ct>span{color:var(--mut);text-decoration:line-through}
 .ckg{flex:none;width:36px;height:36px;border:0;background:none;font-size:24px;color:var(--mut);cursor:pointer;border-radius:10px}
 .ckh{margin-top:12px}.ckh summary{cursor:pointer;color:var(--mut);font-weight:600;padding:6px 0}
 .grid4 .wcd .cd{display:none!important}
@@ -823,9 +830,9 @@ function vPlan(){
   <div class="ckp"><div class="ckr" style="--p:${pct}"><b>%${pct}</b></div><div><b>${done.length} / ${all.length}</b> tamamlandı<small>${open.length?open.length+' iş kaldı':'Hepsi tamam! 🎉'}</small></div></div>
   <div class="cka"><input id="cn" maxlength="120" placeholder="Listeye ekle (ör. Kına gecesi mekanı)" aria-label="Yeni madde" onkeydown="if(event.key==='Enter')ckAdd()"><button class="go" onclick="ckAdd()">Ekle</button></div>
   <h3>Yapılacaklar (${open.length})</h3>`;
-  h+=open.length?open.map(t=>`<div class="swp" data-sid="${t.id}"><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck ${t.urgent?'ur':''}" data-tid="${t.id}"><button class="cb" role="checkbox" aria-checked="false" aria-label="${esc(t.title)} tamamlandı" onclick="tog('${t.id}')"></button><div class="ct"><span>${t.urgent?'🔥 ':''}${esc(t.title)}</span><small>${t.due?fmtS(t.due)+' · ':''}${ckRel(t.due,today)}</small></div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-expanded="${OPEN.has(t.id)}" aria-label="${esc(t.title)} detayları" onclick="tgl('${t.id}')">›</button>${ckMoney(t)}</div></div>${ckDet(t)}`).join(''):'<p class="mut" style="text-align:center;margin:10px 0">Yapılacak iş kalmadı.</p>';
+  h+=open.length?open.map(t=>`<div class="swp" data-sid="${t.id}"><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck ${t.urgent?'ur':''} ${OPEN.has(t.id)?'opn':''}" data-tid="${t.id}"><button class="cb" role="checkbox" aria-checked="false" aria-label="${esc(t.title)} tamamlandı" onclick="tog('${t.id}')"></button><span class="cki" aria-hidden="true">${ckIcon(t)}</span><div class="ct" role="button" tabindex="0" aria-expanded="${OPEN.has(t.id)}" onclick="ckTap('${t.id}')"><span>${t.urgent?'🔥 ':''}${esc(t.title)}</span><small>${t.due?fmtS(t.due)+' · ':''}${ckRel(t.due,today)}${ckSum(t)}</small></div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-label="${esc(t.title)} detayları" onclick="ckTap('${t.id}')">›</button></div></div>${ckDet(t)}`).join(''):'<p class="mut" style="text-align:center;margin:10px 0">Yapılacak iş kalmadı.</p>';
   if(done.length){
-    h+=`<h3>✅ Yapılanlar (${done.length})</h3><div class="cks">`+done.map(t=>{const sm=sumTxt(t);return `<div class="swp" data-sid="${t.id}"><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck dn" data-tid="${t.id}"><button class="cb on" role="checkbox" aria-checked="true" aria-label="${esc(t.title)} geri al" onclick="tog('${t.id}')">✓</button><div class="ct"><span>${esc(t.title)}</span><small>${t.doneAt?'✓ '+fmtS(t.doneAt)+' tamamlandı':'Tamamlandı'}</small>${ckPaid(t)}${sm?`<em>${esc(sm)}</em>`:''}</div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-expanded="${OPEN.has(t.id)}" aria-label="${esc(t.title)} detayları" onclick="tgl('${t.id}')">›</button></div></div>${ckDet(t)}`}).join('')+'</div>';
+    h+=`<h3>✅ Yapılanlar (${done.length})</h3><div class="cks">`+done.map(t=>{const sm=sumTxt(t);return `<div class="swp" data-sid="${t.id}"><button class="swd" tabindex="-1" aria-label="${esc(t.title)} sil" onclick="swDel('${t.id}')">🗑️<span>Sil</span></button><div class="ck dn ${OPEN.has(t.id)?'opn':''}" data-tid="${t.id}"><button class="cb on" role="checkbox" aria-checked="true" aria-label="${esc(t.title)} geri al" onclick="tog('${t.id}')">✓</button><span class="cki" aria-hidden="true">${ckIcon(t)}</span><div class="ct" role="button" tabindex="0" onclick="ckTap('${t.id}')"><span>${esc(t.title)}</span><small>${t.doneAt?'✓ '+fmtS(t.doneAt)+' tamamlandı':'Tamamlandı'}</small>${ckPaid(t)}${sm?`<em>${esc(sm)}</em>`:''}</div><button class="ckg ${OPEN.has(t.id)?'op':''}" aria-expanded="${OPEN.has(t.id)}" aria-label="${esc(t.title)} detayları" onclick="ckTap('${t.id}')">›</button></div></div>${ckDet(t)}`}).join('')+'</div>';
   }
   const hk=hidK(ev),hs=TPL[ev].filter(([k])=>hk.includes(k));
   if(hs.length)h+=`<details class="ckh"><summary>Kaldırılan hazır adımlar (${hs.length})</summary>`+hs.map(([k,title])=>`<div class="ck"><div class="ct"><span style="text-decoration:line-through;opacity:.7">${esc(title)}</span></div><button class="pill" onclick="planBack(${k})">Geri getir</button></div>`).join('')+'</details>';
@@ -839,10 +846,14 @@ function ckPaid(t){const {f,k}=ckVals(t),a=Math.max(f,k);return a?`<div class="c
 function ckSet(id,f,v){const d=data(),t=d.tasks.find(x=>x.id===id);if(!t)return;t.det=t.det||{};const n=Math.max(0,+v||0);if(n)t.det[f]=String(n);else delete t.det[f];saveData(d);
   const {f:ff,k,r}=ckVals(t),el=$('#ckr-'+id);if(el){el.textContent=money(r);el.className=r?'':'z'}
   if(f==='kapora'&&ff&&k>ff)toast('Ön ödeme fiyattan büyük görünüyor, kontrol et.')}
+const CKI=[[/mekan|salon|yer\b|bahçe|otel/i,'📍'],[/yüzük|takı|alyans|bilezik/i,'💍'],[/davetli|katılım|misafir/i,'👥'],[/davetiye/i,'💌'],[/fotoğraf|kamera|video/i,'📸'],[/kıyafet|gelinlik|damatlık|elbise|takım elbise/i,'👗'],[/ödeme|kapora|para|bütçe/i,'💳'],[/pasta|ikram|yemek|menü|tatlı/i,'🎂'],[/müzik|dj|orkestra|düğün dans/i,'🎵'],[/çiçek|buket|süsleme|dekor/i,'💐'],[/kuaför|makyaj|saç/i,'💇'],[/kına/i,'🌿'],[/araba|ulaşım|transfer/i,'🚗'],[/kontrol/i,'✅'],[/hazırlık|tamamla/i,'✨'],[/gönder|dağıt/i,'📮'],[/tarih/i,'📅'],[/çeyiz|bohça|eşya|alışveriş/i,'🛍️']];
+function ckIcon(t){const x=t.title||'';for(const [r,e] of CKI)if(r.test(x))return e;return ({mekan:'📍',kisi:'👤',odeme:'💳'})[t.type]||'📌'}
+function ckSum(t){const {f,k,r}=ckVals(t);if(!f&&!k)return '';return ' · 💰 '+money(f||k)+(r?' · kalan <b style="color:var(--bad)">'+money(r)+'</b>':' · <b style="color:var(--acc)">ödendi</b>')}
+function ckTap(id){if(Date.now()-(SW.last||0)<350)return;if(document.querySelector('.swp.open')){swClose();return}tgl(id)}
 function ckDet(t){
   if(!OPEN.has(t.id))return '';
   const del=PDEL==='c:'+t.id?`<div class="ckdel"><strong>“${esc(t.title)}” silinsin mi?</strong><span>Detayları, fiyatı ve dosyalarıyla birlikte silinecek; Görevler'den de kalkacak.</span><div class="two"><button class="go" style="margin:0;background:var(--bad)" onclick="PDEL=null;delTask('${t.id}')">Evet, sil</button><button class="mini" onclick="PDEL=null;rr()">Vazgeç</button></div></div>`:`<button class="ckdb" onclick="PDEL='c:${t.id}';rr()">🗑️ Bu işi sil</button>`;
-  return `<div class="ckd">${detHtml(t)}${del}</div>`;
+  return `<div class="ckd">${t.done?'':`<div class="ckms">${ckMoney(t)}</div>`}${detHtml(t)}${del}</div>`;
 }
 /* Sola kaydırıp silme */
 const SW={el:null,x0:0,y0:0,dx:0,on:false,lock:0,open:null};
@@ -863,6 +874,7 @@ document.addEventListener('pointermove',e=>{
 function swEnd(){
   if(!SW.on)return;SW.on=false;const el=SW.el;if(!el||SW.lock!==1)return;
   el.style.transition='';const w=el.parentNode;
+  SW.last=Date.now();
   if(SW.dx<-46){w.classList.add('open');el.style.transform='translateX(-92px)';SW.open=w}else{w.classList.remove('open');el.style.transform=''}
 }
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
@@ -1163,7 +1175,7 @@ function cfLoop(t){
 function cfStart(){if(CF.run)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;CF.run=true;CF.last=0;requestAnimationFrame(cfLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#home').hidden)cfStart()});
 /* Otomatik güncelleme: yeni sürüm yüklendiyse sayfayı yeniler (GitHub 10 dk önbelleğini aşar) */
-const BUILD='202612261342';
+const BUILD='202612261347';
 async function chkUpd(){
   try{const r=await fetch('./index.html?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='(\d+)'/);
     if(m&&m[1]!==BUILD&&!typing()){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}
