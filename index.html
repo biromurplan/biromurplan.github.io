@@ -125,6 +125,13 @@ textarea{min-height:90px;resize:vertical}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;z-index:40;text-align:center;font-size:14px}
 @media (prefers-reduced-motion:reduce){#dr{transition:none}}
 [hidden]{display:none!important}
+.ck{flex-wrap:wrap}.ck>.ckm{flex-basis:100%;margin:0 0 2px 40px;width:calc(100% - 48px)}
+.ckm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 88px;gap:8px;align-items:end}
+.ckm label{display:flex;flex-direction:column;font-size:11.5px;font-weight:700;color:var(--mut);gap:3px;min-width:0}
+.ckm input{min-height:36px;padding:4px 8px;font-size:14px;width:100%;min-width:0}
+.ckk{text-align:right;font-size:11.5px;font-weight:700;color:var(--mut);padding-bottom:6px;white-space:nowrap}
+.ckk b{display:block;font-size:15px;color:var(--bad)}.ckk b.z{color:var(--acc)}
+.ckpd{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--acc);background:#EAF3EE;border-radius:8px;padding:4px 8px}
 .dua .okn{margin:0;padding:12px 16px;font-size:16px;line-height:1.6;color:#2a2230;background:#F3F7F4;border-bottom:1px solid var(--line);font-style:italic}
 .dua .okn strong{font-style:normal}
 .hsum{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}.hsum b{font-size:16px!important}
@@ -613,10 +620,10 @@ function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id=
 function delItem(k,i){const d=D();d[k]=d[k].filter(x=>x.id!==i);saveData(d);rr()}
 /* ---- görev detayı ---- */
 const FLD={
-  mekan:[['mekan','Mekan adı'],['konum','Konum (adres ya da harita bağlantısı)'],['ilk','İletişim kurulan kişi'],['ilt','İletişim numarası'],['tutar','Toplam tutar ₺'],['kapora','Kapora ₺'],['not','Not']],
-  kisi:[['ad','Ad soyad'],['tel','Telefon'],['tutar','Ücret ₺'],['kapora','Kapora ₺'],['not','Not']],
-  odeme:[['tutar','Tutar ₺'],['kapora','Kapora ₺'],['odenen','Ödenen ₺'],['not','Not']],
-  genel:[['not','Not'],['konum','Konum'],['ad','Kişi (ad soyad)'],['tel','Telefon'],['tutar','Tutar ₺'],['kapora','Kapora ₺']]};
+  mekan:[['mekan','Mekan adı'],['konum','Konum (adres ya da harita bağlantısı)'],['ilk','İletişim kurulan kişi'],['ilt','İletişim numarası'],['tutar','Fiyat ₺'],['kapora','Ön ödeme (kapora) ₺'],['not','Not']],
+  kisi:[['ad','Ad soyad'],['tel','Telefon'],['tutar','Fiyat ₺'],['kapora','Ön ödeme (kapora) ₺'],['not','Not']],
+  odeme:[['tutar','Fiyat ₺'],['kapora','Ön ödeme (kapora) ₺'],['odenen','Ödenen ₺'],['not','Not']],
+  genel:[['not','Not'],['konum','Konum'],['ad','Kişi (ad soyad)'],['tel','Telefon'],['tutar','Fiyat ₺'],['kapora','Ön ödeme (kapora) ₺']]};
 const TYP={'Tarih ve mekanı belirle':'mekan','Mekanı ayırt':'mekan','Yüzük ve kıyafetleri seç':'mekan','Gelinlik ve damatlığı seç':'mekan','Fotoğrafçı ve ikramı ayarla':'kisi','Fotoğrafçı ve kameramanı ayarla':'kisi','Davetiyeyi tasarla':'kisi','Menü ve pastayı seç':'kisi','Son kontrol ve ödemeler':'odeme','Son ödemeleri yap':'odeme'};
 const typ=t=>t.type||TYP[t.title]||'genel';
 const mapUrl=k=>/^https:\/\//.test(k)?k:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k);
@@ -796,15 +803,22 @@ function vPlan(){
   <div class="ckp"><div class="ckr" style="--p:${pct}"><b>%${pct}</b></div><div><b>${done.length} / ${all.length}</b> tamamlandı<small>${open.length?open.length+' iş kaldı':'Hepsi tamam! 🎉'}</small></div></div>
   <div class="cka"><input id="cn" maxlength="120" placeholder="Listeye ekle (ör. Kına gecesi mekanı)" aria-label="Yeni madde" onkeydown="if(event.key==='Enter')ckAdd()"><button class="go" onclick="ckAdd()">Ekle</button></div>
   <h3>Yapılacaklar (${open.length})</h3>`;
-  h+=open.length?open.map(t=>`<div class="ck ${t.urgent?'ur':''}" data-tid="${t.id}"><button class="cb" role="checkbox" aria-checked="false" aria-label="${esc(t.title)} tamamlandı" onclick="tog('${t.id}')"></button><div class="ct"><span>${t.urgent?'🔥 ':''}${esc(t.title)}</span><small>${t.due?fmtS(t.due)+' · ':''}${ckRel(t.due,today)}</small></div><button class="ckg" aria-label="${esc(t.title)} detayları" onclick="goTask('${t.id}')">›</button></div>`).join(''):'<p class="mut" style="text-align:center;margin:10px 0">Yapılacak iş kalmadı.</p>';
+  h+=open.length?open.map(t=>`<div class="ck ${t.urgent?'ur':''}" data-tid="${t.id}"><button class="cb" role="checkbox" aria-checked="false" aria-label="${esc(t.title)} tamamlandı" onclick="tog('${t.id}')"></button><div class="ct"><span>${t.urgent?'🔥 ':''}${esc(t.title)}</span><small>${t.due?fmtS(t.due)+' · ':''}${ckRel(t.due,today)}</small></div><button class="ckg" aria-label="${esc(t.title)} detayları" onclick="goTask('${t.id}')">›</button>${ckMoney(t)}</div>`).join(''):'<p class="mut" style="text-align:center;margin:10px 0">Yapılacak iş kalmadı.</p>';
   if(done.length){
-    h+=`<h3>✅ Yapılanlar (${done.length})</h3><div class="cks">`+done.map(t=>{const sm=sumTxt(t);return `<div class="ck dn" data-tid="${t.id}"><button class="cb on" role="checkbox" aria-checked="true" aria-label="${esc(t.title)} geri al" onclick="tog('${t.id}')">✓</button><div class="ct"><span>${esc(t.title)}</span><small>${t.doneAt?'✓ '+fmtS(t.doneAt)+' tamamlandı':'Tamamlandı'}</small>${sm?`<em>${esc(sm)}</em>`:''}</div><button class="ckg" aria-label="${esc(t.title)} detayları" onclick="goTask('${t.id}')">›</button></div>`}).join('')+'</div>';
+    h+=`<h3>✅ Yapılanlar (${done.length})</h3><div class="cks">`+done.map(t=>{const sm=sumTxt(t);return `<div class="ck dn" data-tid="${t.id}"><button class="cb on" role="checkbox" aria-checked="true" aria-label="${esc(t.title)} geri al" onclick="tog('${t.id}')">✓</button><div class="ct"><span>${esc(t.title)}</span><small>${t.doneAt?'✓ '+fmtS(t.doneAt)+' tamamlandı':'Tamamlandı'}</small>${ckPaid(t)}${sm?`<em>${esc(sm)}</em>`:''}</div><button class="ckg" aria-label="${esc(t.title)} detayları" onclick="goTask('${t.id}')">›</button></div>`}).join('')+'</div>';
   }
   const hk=hidK(ev),hs=TPL[ev].filter(([k])=>hk.includes(k));
   if(hs.length)h+=`<details class="ckh"><summary>Kaldırılan hazır adımlar (${hs.length})</summary>`+hs.map(([k,title])=>`<div class="ck"><div class="ct"><span style="text-decoration:line-through;opacity:.7">${esc(title)}</span></div><button class="pill" onclick="planBack(${k})">Geri getir</button></div>`).join('')+'</details>';
   h+='<p class="mut" style="font-size:13px;margin-top:12px">Tarih, detay, dosya ve silme işlemleri için maddeye dokunun (›) ya da Görevler sayfasını kullanın.</p>';
   return h;
 }
+function ckVals(t){const x=t.det||{},f=+x.tutar||0,k=(+x.kapora||0)+(+x.odenen||0);return {f,k,r:Math.max(0,f-k)}}
+function ckMoney(t){const {f,k,r}=ckVals(t),x=t.det||{};
+  return `<div class="ckm"><label>Fiyat<input type="number" inputmode="decimal" min="0" placeholder="₺" value="${f||''}" aria-label="${esc(t.title)} fiyatı" onchange="ckSet('${t.id}','tutar',this.value)"></label><label>Ön ödeme<input type="number" inputmode="decimal" min="0" placeholder="₺" value="${+x.kapora||''}" aria-label="${esc(t.title)} ön ödemesi" onchange="ckSet('${t.id}','kapora',this.value)"></label><div class="ckk"><span>Kalan</span><b id="ckr-${t.id}" class="${r?'':'z'}">${f||k?money(r):'—'}</b></div></div>`}
+function ckPaid(t){const {f,k}=ckVals(t),a=Math.max(f,k);return a?`<div class="ckpd">💰 ${money(a)} · Harcamalara eklendi</div>`:''}
+function ckSet(id,f,v){const d=data(),t=d.tasks.find(x=>x.id===id);if(!t)return;t.det=t.det||{};const n=Math.max(0,+v||0);if(n)t.det[f]=String(n);else delete t.det[f];saveData(d);
+  const {f:ff,k,r}=ckVals(t),el=$('#ckr-'+id);if(el){el.textContent=money(r);el.className=r?'':'z'}
+  if(f==='kapora'&&ff&&k>ff)toast('Ön ödeme fiyattan büyük görünüyor, kontrol et.')}
 function ckAdd(){const el=$('#cn'),v=el.value.trim();if(!v){el.focus();return}const d=data();d.tasks.push({id:uid(),title:v.slice(0,120),ev:CUR.ev,due:'',done:false});saveData(d);rr();setTimeout(()=>{const n=$('#cn');n&&n.focus()},0)}
 function goTask(id){CUR.tab='gorev';CUR.f='hepsi';OPEN.add(id);rr();setTimeout(()=>{const r=document.querySelector('#evc [data-tid="'+id+'"]');if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}},60)}
 /* ---- Görevler ---- */
@@ -933,7 +947,8 @@ function setPaid(i,v){const d=D(),x=d.budget.find(y=>y.id===i);if(x){x.paid=+v||
 function ledger(ev){
   const d=D(),L=[],P=[];
   (d.tasks||[]).filter(t=>t.ev===ev).forEach(t=>{const x=t.det||{},k=+x.kapora||0,o=+x.odenen||0,tt=+x.tutar||0;
-    if(k)L.push({src:'task',id:t.id,title:t.title,label:'Kapora',amt:k});
+    if(t.done){const a=Math.max(tt,k+o);if(a)L.push({src:'task',id:t.id,title:t.title,label:'Tamamlandı · tamamı ödendi'+(t.doneAt?' · '+fmtS(t.doneAt):''),amt:a});return}
+    if(k)L.push({src:'task',id:t.id,title:t.title,label:'Ön ödeme',amt:k});
     if(o)L.push({src:'task',id:t.id,title:t.title,label:'Ödeme',amt:o});
     if(tt||k||o)P.push({src:'task',id:t.id,title:t.title,plan:Math.max(tt,k+o),paid:k+o})});
   (d.shop||[]).filter(x=>x.ev===ev).forEach(x=>{const p=+x.paid||0,e=+x.est||0;
@@ -952,7 +967,7 @@ function goHs(src,id){
 }
 function vHarcama(){
   const ev=CUR.ev,hs=CUR.hs||'ozet',{L,P}=ledger(ev);
-  const spent=L.reduce((a,x)=>a+x.amt,0),plan=P.reduce((a,x)=>a+x.plan,0),rem=P.reduce((a,x)=>a+Math.max(0,x.plan-x.paid),0);
+  const spent=L.reduce((a,x)=>a+x.amt,0),rem=P.reduce((a,x)=>a+Math.max(0,x.plan-x.paid),0),plan=spent+rem;
   const by=k=>L.filter(x=>x.src===k).reduce((a,x)=>a+x.amt,0);
   let h=`<h2>Harcamalar</h2><div class="sumr hsum"><div><b>${money(spent)}</b>harcanan</div><div><b>${money(rem)}</b>kalan ödeme</div><div><b>${money(plan)}</b>toplam plan</div></div><div class="bar"><i style="width:${plan?Math.min(100,spent/plan*100):0}%"></i></div>
   <div class="chips">${[['ozet','Harcama listesi'],['shop','🛍️ Alınacaklar'],['diger','✍️ Diğer giderler']].map(([k,l])=>`<button class="pill ${hs===k?'on':''}" onclick="CUR.hs='${k}';CUR.add=false;rr()">${l}</button>`).join('')}</div>`;
@@ -1083,7 +1098,7 @@ function cfLoop(t){
 function cfStart(){if(CF.run)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;CF.run=true;CF.last=0;requestAnimationFrame(cfLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#home').hidden)cfStart()});
 /* Otomatik güncelleme: yeni sürüm yüklendiyse sayfayı yeniler (GitHub 10 dk önbelleğini aşar) */
-const BUILD='202612261306';
+const BUILD='202612261321';
 async function chkUpd(){
   try{const r=await fetch('./index.html?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='(\d+)'/);
     if(m&&m[1]!==BUILD&&!typing()){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}
